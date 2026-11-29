@@ -1,1 +1,9 @@
-05,20,35,50 7-21 * * * /Users/andy/projects/financials/scripts/git_pull.sh
+# Financial records every day, including weekends.
+00 23 * * * /Users/andy/projects/financials/scripts/fr_collect.sh financial
+
+# Market databases during Korean market hours, weekdays.
+05,30 08-09 * * 1-5 /Users/andy/projects/financials/scripts/fr_collect.sh market
+00,30 10-21 * * 1-5 /Users/andy/projects/financials/scripts/fr_collect.sh market
+
+# Refresh profile and segment models every day, including weekends.
+00 02 * * * /Users/andy/projects/build/dataset/run_update_all_models.sh

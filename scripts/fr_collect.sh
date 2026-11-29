@@ -2,7 +2,6 @@
 set -euo pipefail
 
 financials="${HOME}/projects/financials"
-tnp="${HOME}/projects/tnp"
 data="${HOME}/projects/data"
 mode="${1:-all}" # market | financial | all
 
@@ -15,14 +14,14 @@ cd "${financials}/collect"
 
 case "${mode}" in
   market)
-    /usr/bin/flock -n /tmp/gen_market_dbs.lock python -m gen_market_dbs
+    python -m gen_market_dbs
     ;;
   financial)
-    /usr/bin/flock -n /tmp/gen_financial_records.lock python -m gen_financial_records
+    python -m gen_financial_records
     ;;
   all)
-    /usr/bin/flock -n /tmp/gen_market_dbs.lock python -m gen_market_dbs
-    /usr/bin/flock -n /tmp/gen_financial_records.lock python -m gen_financial_records
+    python -m gen_market_dbs
+    python -m gen_financial_records
     ;;
   *)
     echo "Usage: $0 [market|financial|all]" >&2
@@ -30,10 +29,8 @@ case "${mode}" in
     ;;
 esac
 
-# Synchronize generated artifacts only after successful collection.
-if [[ "${mode}" != "financial" ]]; then
-  rsync -ru "${financials}/collect/plots/" "${tnp}/public/data/"
-fi
+# Keep the shared data checkout current for the build project. Plot files stay
+# in financials/collect/plots and are linked there by locally generated HTML.
 mkdir -p "${data}/market"
 rsync -ru "${financials}/collect/data/" "${data}/market/"
 echo "[$(date '+%F %T %Z')] fr_collect mode=${mode} finished"
