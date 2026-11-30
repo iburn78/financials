@@ -1,3 +1,4 @@
+# MAILTO=""
 # Financial records every day, including weekends.
 00 23 * * * /Users/andy/projects/financials/scripts/fr_collect.sh financial
 
@@ -6,4 +7,6 @@
 00,30 10-21 * * 1-5 /Users/andy/projects/financials/scripts/fr_collect.sh market
 
 # Refresh profile and segment models every day, including weekends.
-00 02 * * * /Users/andy/projects/build/dataset/run_update_all_models.sh
+00 01 * * * /Users/andy/projects/build/dataset/run_update_all_models.sh
+05 11 * * 1-5 /Users/andy/projects/build/dataset/run_update_all_models.sh
+35 15 * * 1-5 /Users/andy/projects/build/dataset/run_update_all_models.sh

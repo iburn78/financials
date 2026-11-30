@@ -430,7 +430,7 @@ def generate_krx_data(sql_db_creation=True):
     return df_krx
 
 def log_print(log_file, message):
-    print(message)
+    # print(message)
     # a new file would be created if there is no log_file / otherwise it will append with "a" option
     # should create target dir (e.g., "/logs")
     with open(log_file, 'a') as f: 

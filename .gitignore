@@ -162,8 +162,9 @@ cython_debug/
 .DS_Store
 
 # financials specific files
+data/
 plots/
-docs_cache/
+docs_cache/  # used by open dart reader
 
 CCA_result*
 temp/
