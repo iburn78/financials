@@ -35,11 +35,10 @@
     - add 'projects' folder to PYTHONPATH
     - then use dirname subsequently 
         - from financials.tools import ... should work
-    - linux: add in /etc/environment 
-        - cron will refer to this
-        - .bashrc is not referred in cron
-    - mac: .zshrc is enough
-        - PATH is for executables, while PYTHONPATH is for imports. So, should use PYTHONPATH
+    - Scheduled collection runs on Mac. `scripts/fr_collect.sh` activates the
+      financials virtualenv and adds the parent `projects` directory to
+      `PYTHONPATH`, so sibling `financials.*` imports work under cron. Cron
+      does not depend on `.zshrc` or an interactive shell `PATH`.
 
 - '-m' option in python
     - python -m enables to run a module (no need to put .py)  

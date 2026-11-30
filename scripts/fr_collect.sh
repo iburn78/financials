@@ -5,11 +5,14 @@ financials="${HOME}/projects/financials"
 data="${HOME}/projects/data"
 mode="${1:-all}" # market | financial | all
 
-mkdir -p "${financials}/collect/log"
-exec >> "${financials}/collect/log/autorun.log" 2>&1
+mkdir -p "${financials}/collect/logs"
+exec >> "${financials}/collect/logs/autorun.log" 2>&1
 echo "[$(date '+%F %T %Z')] fr_collect mode=${mode} started"
 
 source "${financials}/venv/bin/activate"
+# Cron starts with a minimal environment. Make the sibling projects directory
+# available so imports such as `financials.tools` resolve from collect/.
+export PYTHONPATH="${financials}/..${PYTHONPATH:+:${PYTHONPATH}}"
 cd "${financials}/collect"
 
 case "${mode}" in

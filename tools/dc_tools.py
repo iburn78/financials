@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 pd_ = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) # ..
 os.makedirs(os.path.join(pd_, 'collect/data'), exist_ok=True)
-os.makedirs(os.path.join(pd_, 'collect/log'), exist_ok=True)
+os.makedirs(os.path.join(pd_, 'collect/logs'), exist_ok=True)
 price_db_path = os.path.join(pd_, 'collect/data/price_db.feather')
 volume_db_path = os.path.join(pd_, 'collect/data/volume_db.feather')
 pv_info_path = os.path.join(pd_, 'collect/data/pv_info.json')
@@ -432,7 +432,7 @@ def generate_krx_data(sql_db_creation=True):
 def log_print(log_file, message):
     print(message)
     # a new file would be created if there is no log_file / otherwise it will append with "a" option
-    # should create target dir (e.g., "/log")
+    # should create target dir (e.g., "/logs")
     with open(log_file, 'a') as f: 
         f.write(str(message)+'\n')
 
