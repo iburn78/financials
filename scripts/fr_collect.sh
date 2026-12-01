@@ -37,3 +37,4 @@ esac
 mkdir -p "${data}/market"
 rsync -ru "${financials}/collect/data/" "${data}/market/"
 echo "[$(date '+%F %T %Z')] fr_collect mode=${mode} finished"
+echo ""

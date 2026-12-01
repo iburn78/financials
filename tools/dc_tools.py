@@ -480,14 +480,14 @@ def save_main_financial_reports_db(main_db: pd.DataFrame):
 
     return True
 
-def create_plots_from_plot_gen_control(plot_gen_control_file):
+def create_plots_from_plot_gen_control(plot_gen_control_file, log_file):
     # need to have price_db
     # need to create 'plots' directory 
 
     if not os.path.exists(plot_gen_control_file):
-        print('----------------------------------------------------')
-        print('no codelist to create plots (target file not exist).')
-        print('----------------------------------------------------')
+        log_print(log_file, '----------------------------------------------------')
+        log_print(log_file, 'no codelist to create plots (target file not exist).')
+        log_print(log_file, '----------------------------------------------------')
         # raise FileNotFoundError('***** no codelist to create plots (target file not exist). *****')
         return
     plot_ctrl = np.load(plot_gen_control_file, allow_pickle=True)
@@ -502,12 +502,12 @@ def create_plots_from_plot_gen_control(plot_gen_control_file):
     # -----------------------------------------------------
     l = len(plot_ctrl)
     for i, code in enumerate(plot_ctrl):
-        print('{} | {}/{}'.format(code, i+1, l))
+        log_print(log_file, '{} | {}/{}'.format(code, i+1, l))
         path = os.path.join(pd_, 'collect/plots/'+code+'.png')
         try:
             plot_company_financial_summary(main_db, price_db, code, path)
         except Exception as error:
-            print(str(datetime.datetime.now())+' | '+code+' | '+str(error))
+            log_print(log_file, str(datetime.datetime.now())+' | '+code+' | '+str(error))
             if os.path.exists(path):
                 os.remove(path)
 
