@@ -10,6 +10,7 @@ import platform
 import datetime
 import os
 import io
+import tempfile
 import requests
 import re
 from io import StringIO
@@ -24,6 +25,7 @@ pv_info_path = os.path.join(pd_, 'collect/data/pv_info.json')
 kospi_path = os.path.join(pd_, 'collect/data/kospi.feather')
 kosdaq_path = os.path.join(pd_, 'collect/data/kosdaq.feather')
 kospi200_path = os.path.join(pd_, 'collect/data/kospi200.feather')
+df_krx_path = os.path.join(pd_, 'collect/data/df_krx.feather')
 
 # price, volume, index
 pvi_paths = [price_db_path, volume_db_path, pv_info_path, kospi_path, kosdaq_path, kospi200_path]
@@ -405,12 +407,26 @@ def fetch_loop(init_page_size=100, max_workers=8):
         .astype('int64')
     )
 
+    # Save each successfully completed listing snapshot atomically. This keeps
+    # df_krx.feather current for all fetch_loop callers without exposing a
+    # partially written Feather file if the process is interrupted.
+    snapshot_path = df_krx_path 
+    fd, temporary_path = tempfile.mkstemp(
+        prefix='.df_krx.', suffix='.feather', dir=os.path.dirname(snapshot_path)
+    )
+    os.close(fd)
+    try:
+        df.to_feather(temporary_path)
+        os.replace(temporary_path, snapshot_path)
+    finally:
+        if os.path.exists(temporary_path):
+            os.remove(temporary_path)
+
     return df
 
 def generate_krx_data(sql_db_creation=True): 
     df_krx = fetch_loop()
     pd_ = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) # .. 
-    df_krx.to_feather(os.path.join(pd_, 'collect/data/df_krx.feather'))
 
     # this db is used in TNP project for code search in node
     if sql_db_creation: 
