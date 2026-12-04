@@ -285,6 +285,20 @@ def merge_update(A, F=None, P=None, index_cols=['code', 'fs_div', 'account_nm'])
     
     if not P.empty:
         P.set_index(index_cols, inplace=True)
+        # Pandas cannot update NumPy float columns from nullable Float64 arrays.
+        # Convert nullable numeric inputs to the matching NumPy dtype while
+        # preserving missing values as np.nan.
+        for col in P.columns.intersection(A.columns):
+            target_dtype = A[col].dtype
+            source_dtype = P[col].dtype
+            if (
+                pd.api.types.is_numeric_dtype(target_dtype)
+                and not pd.api.types.is_extension_array_dtype(target_dtype)
+                and pd.api.types.is_extension_array_dtype(source_dtype)
+                and pd.api.types.is_numeric_dtype(source_dtype)
+                and pd.api.types.is_float_dtype(target_dtype)
+            ):
+                P[col] = P[col].to_numpy(dtype=target_dtype, na_value=np.nan)
         # Update A with non-NA values from P where index matches
         A.update(P)
 
