@@ -1,5 +1,3 @@
-MAILTO=""
-
 # Foreign holding databases, weekdays at 22:30. 
 30 22 * * 1-5 /Users/andy/projects/financials/scripts/fr_collect.sh foreignhold
 

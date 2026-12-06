@@ -6,7 +6,23 @@ data="${HOME}/projects/data"
 mode="${1:-all}" # market | financial | foreignhold | all
 
 mkdir -p "${financials}/collect/logs"
-exec >> "${financials}/collect/logs/autorun.log" 2>&1
+log="${financials}/collect/logs/autorun.log"
+
+# Preserve cron's original stderr for failure notifications.
+exec 3>&2
+exec >> "${log}" 2>&1
+
+# Notify cron only if the script exits unsuccessfully.
+notify_failure() {
+    status=$?
+    if (( status != 0 )); then
+        message="[$(date '+%F %T %Z')] FAILED: fr_collect mode=${mode}, exit=${status}. See ${log}"
+        echo "${message}"
+        echo "${message}" >&3
+    fi
+}
+trap notify_failure EXIT
+
 echo "[$(date '+%F %T %Z')] fr_collect mode=${mode} started"
 
 source "${financials}/venv/bin/activate"
