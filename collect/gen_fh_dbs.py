@@ -115,7 +115,7 @@ def generate_fh_data():
     fresh_sets = []
     for timestamp in common_timestamps:
         try:
-            file_time = datetime.strptime(timestamp, "%Y-%m-%d_%H:%M")
+            file_time = datetime.strptime(timestamp, "%Y-%m-%d_%H%M")
         except ValueError:
             continue
         if now - file_time < timedelta(hours=FH_REGEN_PERIOD_HR):
@@ -161,7 +161,7 @@ def generate_fh_data():
         "volumes": pd.DataFrame(volumes).rename_axis("Date"),
         "fh": pd.DataFrame(foreign_holdings).rename_axis("Date"),
     }
-    timestamp = now.strftime("%Y-%m-%d_%H:%M")
+    timestamp = now.strftime("%Y-%m-%d_%H%M")
     saved = {}
     for kind, frame in frames.items():
         path = output_dir / file_patterns[kind].format(timestamp=timestamp)
