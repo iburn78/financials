@@ -51,9 +51,9 @@ case "${mode}" in
     ;;
 esac
 
-# Keep the shared data checkout current for the build project. Plot files stay
-# in financials/collect/plots and are linked there by locally generated HTML.
-mkdir -p "${data}/market"
-rsync -ru "${financials}/collect/data/" "${data}/market/"
+# Keep the shared data checkout current for the build project and Node server.
+mkdir -p "${data}/market" "${data}/market/plots"
+rsync -ru --delete "${financials}/collect/data/" "${data}/market/"
+rsync -ru --delete "${financials}/collect/plots/" "${data}/market/plots/"
 echo "[$(date '+%F %T %Z')] fr_collect mode=${mode} finished"
 echo ""

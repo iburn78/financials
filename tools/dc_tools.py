@@ -438,12 +438,12 @@ def fetch_loop(init_page_size=100, max_workers=8):
 
     return df
 
-def generate_krx_data(sql_db_creation=True): 
+def generate_krx_data(sql_db_creation=False): 
     df_krx = fetch_loop()
-    pd_ = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) # .. 
 
     # this db is used in TNP project for code search in node
     if sql_db_creation: 
+        pd_ = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) # .. 
         df_krx_sql = df_krx.copy()
         plots_dir = os.path.join(pd_, 'collect/plots') 
         os.makedirs(plots_dir, exist_ok=True)
