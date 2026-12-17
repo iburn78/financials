@@ -21,14 +21,14 @@ os.makedirs(os.path.join(pd_, 'collect/data'), exist_ok=True)
 os.makedirs(os.path.join(pd_, 'collect/logs'), exist_ok=True)
 price_db_path = os.path.join(pd_, 'collect/data/price_db.feather')
 volume_db_path = os.path.join(pd_, 'collect/data/volume_db.feather')
-pv_info_path = os.path.join(pd_, 'collect/data/pv_info.json')
+financials_meta_path = os.path.join(pd_, 'collect/data/financials_meta.json')
 kospi_path = os.path.join(pd_, 'collect/data/kospi.feather')
 kosdaq_path = os.path.join(pd_, 'collect/data/kosdaq.feather')
 kospi200_path = os.path.join(pd_, 'collect/data/kospi200.feather')
 df_krx_path = os.path.join(pd_, 'collect/data/df_krx.feather')
 
 # price, volume, index
-pvi_paths = [price_db_path, volume_db_path, pv_info_path, kospi_path, kosdaq_path, kospi200_path]
+pvi_paths = [price_db_path, volume_db_path, financials_meta_path, kospi_path, kosdaq_path, kospi200_path]
 
 def plot_company_financial_summary(fr_db, pr_db, code, path=None, start_quarter='2016_1Q'): # use 2016 1Q as start quarter (dart api data starts from 2015 anyway)
     quarter_cols= [s for s in fr_db.columns.values if 'Q' in s]

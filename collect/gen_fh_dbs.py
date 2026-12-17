@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 import threading
 import time
+import json
 
 import pandas as pd
 import requests
@@ -13,6 +14,12 @@ FH_REGEN_PERIOD_HR = 8  # hours
 
 FH_WORKER_COUNT = 1
 FH_REQUEST_GAP_SEC = 0.1
+FINANCIALS_META_FILE = Path(__file__).resolve().parent / "data" / "financials_meta.json"
+FH_FILES = {
+    "prices": "snapshot_prices.feather",
+    "volumes": "snapshot_volumes.feather",
+    "fh": "snapshot_foreignholdings.feather",
+}
 
 _request_start_lock = threading.Lock()
 _last_request_started = 0.0
@@ -36,6 +43,19 @@ def _log_fh_retry(symbol, attempt, max_attempts, delay):
         f"(attempt {attempt}/{max_attempts}) in {delay:g}s.",
         flush=True,
     )
+
+
+def _write_fh_snapshot_meta(timestamp: str):
+    try:
+        meta = json.loads(FINANCIALS_META_FILE.read_text(encoding="utf-8"))
+        if not isinstance(meta, dict):
+            meta = {}
+    except (OSError, json.JSONDecodeError):
+        meta = {}
+    meta["fh_snapshot"] = {"timestamp": timestamp}
+    temporary = FINANCIALS_META_FILE.with_suffix(".json.tmp")
+    temporary.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(FINANCIALS_META_FILE)
 
 # Close is 최종가 (inc extended time)
 # this returns with foreign holdings
@@ -96,33 +116,22 @@ def fetch_code_fh(symbol, start=None, end=None, on_retry=None):
 
 
 def generate_fh_data():
-    """Collect and save price, volume, and foreign holding Feather snapshots."""
+    """Collect and save the current price, volume, and foreign holding files."""
     from data.tools.load import df_krx
 
     output_dir = Path(__file__).resolve().parent / "data"
     output_dir.mkdir(parents=True, exist_ok=True)
-    file_patterns = {kind: f"{kind}_{{timestamp}}.feather" for kind in ("prices", "volumes", "fh")}
     base_kinds = ("prices", "volumes", "fh")
-    existing = {
-        kind: {
-            path.name.removeprefix(f"{kind}_").removesuffix(".feather"): path
-            for path in output_dir.glob(file_patterns[kind].format(timestamp="*"))
-        }
-        for kind in base_kinds
-    }
-    common_timestamps = set.intersection(*(set(files) for files in existing.values()))
     now = datetime.now()
-    fresh_sets = []
-    for timestamp in common_timestamps:
-        try:
-            file_time = datetime.strptime(timestamp, "%Y-%m-%d_%H%M")
-        except ValueError:
-            continue
-        if now - file_time < timedelta(hours=FH_REGEN_PERIOD_HR):
-            fresh_sets.append((file_time, timestamp))
-    if fresh_sets:
-        timestamp = max(fresh_sets)[1]
-        return tuple(pd.read_feather(existing[kind][timestamp]).set_index("Date") for kind in base_kinds)
+    try:
+        snapshot = json.loads(FINANCIALS_META_FILE.read_text(encoding="utf-8"))["fh_snapshot"]
+        timestamp = snapshot["timestamp"]
+        file_time = datetime.strptime(timestamp, "%Y-%m-%d_%H%M")
+        paths = {kind: output_dir / FH_FILES[kind] for kind in base_kinds}
+        if now - file_time < timedelta(hours=FH_REGEN_PERIOD_HR) and all(path.is_file() for path in paths.values()):
+            return tuple(pd.read_feather(paths[kind]).set_index("Date") for kind in base_kinds)
+    except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError):
+        pass
 
     codes = [str(code).zfill(6) if str(code).isdigit() else str(code) for code in df_krx.index]
     started_at = datetime.now()
@@ -162,15 +171,12 @@ def generate_fh_data():
         "fh": pd.DataFrame(foreign_holdings).rename_axis("Date"),
     }
     timestamp = now.strftime("%Y-%m-%d_%H%M")
-    saved = {}
     for kind, frame in frames.items():
-        path = output_dir / file_patterns[kind].format(timestamp=timestamp)
-        frame.reset_index().to_feather(path)
-        saved[kind] = path
-    for kind, pattern in file_patterns.items():
-        for path in output_dir.glob(pattern.format(timestamp="*")):
-            if path != saved[kind]:
-                path.unlink()
+        path = output_dir / FH_FILES[kind]
+        temporary = path.with_suffix(".feather.tmp")
+        frame.reset_index().to_feather(temporary)
+        temporary.replace(path)
+    _write_fh_snapshot_meta(timestamp)
     return tuple(frames[kind] for kind in base_kinds)
 
 

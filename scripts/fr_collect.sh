@@ -52,8 +52,8 @@ case "${mode}" in
 esac
 
 # Keep the shared data checkout current for the build project and Node server.
-mkdir -p "${data}/market" "${data}/market/plots"
-rsync -ru --delete "${financials}/collect/data/" "${data}/market/"
-rsync -ru --delete "${financials}/collect/plots/" "${data}/market/plots/"
+mkdir -p "${data}/market" "${data}/market/plots" "${data}/market/refs"
+rsync -ru "${financials}/collect/data/" "${data}/market/"
+rsync -ru "${financials}/collect/plots/" "${data}/market/plots/"
 echo "[$(date '+%F %T %Z')] fr_collect mode=${mode} finished"
 echo ""
