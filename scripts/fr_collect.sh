@@ -3,7 +3,7 @@ set -euo pipefail
 
 financials="${HOME}/projects/financials"
 data="${HOME}/projects/data"
-mode="${1:-all}" # market | financial | foreignhold | all
+mode="${1:-all}" # market | financial | daily_updates | all
 
 mkdir -p "${financials}/collect/logs"
 log="${financials}/collect/logs/autorun.log"
@@ -38,15 +38,17 @@ case "${mode}" in
   financial)
     python -m gen_financial_records
     ;;
-  foreignhold)
+  daily_updates)
     python -m gen_fh_dbs
+    python -m gen_lendings_dbs
+    python -m refresh_market_data
     ;;
   all)
     python -m gen_market_dbs
     python -m gen_financial_records
     ;;
   *)
-    echo "Usage: $0 [market|financial|foreignhold|all]" >&2
+    echo "Usage: $0 [market|financial|daily_updates|all]" >&2
     exit 2
     ;;
 esac

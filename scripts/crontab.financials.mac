@@ -1,5 +1,5 @@
-# Foreign holding databases, weekdays at 22:30. 
-30 22 * * 1-5 /Users/andy/projects/financials/scripts/fr_collect.sh foreignhold
+# Foreign holding and lending databases plus forced market cache refresh, weekdays at 22:30.
+30 22 * * 1-5 /Users/andy/projects/financials/scripts/fr_collect.sh daily_updates
 
 # Financial records every day, including weekends.
 00 23 * * * /Users/andy/projects/financials/scripts/fr_collect.sh financial
